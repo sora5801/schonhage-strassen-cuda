@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Organizes the sources into virtual folders in Visual Studio's Solution
+     Explorer. Purely cosmetic; the build uses ssa_demo.vcxproj. -->
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files"><UniqueIdentifier>{a1000000-0000-0000-0000-000000000001}</UniqueIdentifier></Filter>
+    <Filter Include="Source Files\demo"><UniqueIdentifier>{a1000000-0000-0000-0000-000000000002}</UniqueIdentifier></Filter>
+    <Filter Include="Source Files\ntt"><UniqueIdentifier>{a1000000-0000-0000-0000-000000000003}</UniqueIdentifier></Filter>
+    <Filter Include="Source Files\ssa"><UniqueIdentifier>{a1000000-0000-0000-0000-000000000004}</UniqueIdentifier></Filter>
+    <Filter Include="Source Files\util"><UniqueIdentifier>{a1000000-0000-0000-0000-000000000005}</UniqueIdentifier></Filter>
+    <Filter Include="Header Files"><UniqueIdentifier>{a1000000-0000-0000-0000-000000000006}</UniqueIdentifier></Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <CudaCompile Include="..\demo\demo.cu"><Filter>Source Files\demo</Filter></CudaCompile>
+    <CudaCompile Include="..\src\ntt\ntt.cu"><Filter>Source Files\ntt</Filter></CudaCompile>
+    <CudaCompile Include="..\src\ntt\ntt_multiply.cu"><Filter>Source Files\ntt</Filter></CudaCompile>
+    <CudaCompile Include="..\src\ssa\ssa_multiply.cu"><Filter>Source Files\ssa</Filter></CudaCompile>
+    <ClCompile Include="..\src\util\ssa_bigint.cpp"><Filter>Source Files\util</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\include\ssa\ssa_common.cuh"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="..\include\ssa\ssa_modmath.cuh"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="..\include\ssa\ssa_bigint.hpp"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="..\include\ssa\ssa_ntt.cuh"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="..\include\ssa\ssa_fermat.cuh"><Filter>Header Files</Filter></ClInclude>
+  </ItemGroup>
+</Project>

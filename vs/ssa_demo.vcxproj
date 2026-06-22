@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ===========================================================================
+   vs/ssa_demo.vcxproj
+  ===========================================================================
+   Visual Studio (MSBuild) project that builds the demo executable
+   (ssa_demo.exe) from the CUDA sources. It is wired for:
+     * Visual Studio 2026 (PlatformToolset v145)
+     * CUDA Toolkit 13.3 (imports the registered "CUDA 13.3" build
+       customizations, which provide the CudaCompile task that drives nvcc)
+     * the RTX 2080 / Turing GPU (device code generated for sm_75)
+
+   The .cu files are compiled by nvcc via <CudaCompile> items; the pure C++
+   reference (ssa_bigint.cpp) is compiled by cl via <ClCompile>. All sources
+   live OUTSIDE this folder, referenced with relative paths (..\src, ..\demo).
+
+   If you open this in a different VS/CUDA version, change the PlatformToolset
+   below and the "CUDA 13.3.props/.targets" import names to match your toolkit.
+  ===========================================================================
+-->
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
+    <ProjectGuid>{B1C2D3E4-F5A6-47B8-9C0D-1E2F3A4B5C6D}</ProjectGuid>
+    <RootNamespace>ssa_demo</RootNamespace>
+    <ProjectName>ssa_demo</ProjectName>
+    <WindowsTargetPlatformVersion>10.0.26100.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+
+  <!-- One <PropertyGroup Label="Configuration"> per configuration. -->
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+
+  <!-- Pull in the CUDA build customization (defines the CudaCompile task). -->
+  <ImportGroup Label="ExtensionSettings">
+    <Import Project="$(VCTargetsPath)\BuildCustomizations\CUDA 13.3.props" />
+  </ImportGroup>
+
+  <!-- Put the built exe and intermediates under build\<Config>\ at repo root. -->
+  <PropertyGroup>
+    <OutDir>$(SolutionDir)..\build\$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)..\build\$(Configuration)\obj\$(ProjectName)\</IntDir>
+  </PropertyGroup>
+
+  <!-- Common compile/link settings, shared by both configurations. -->
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <!-- Host-side include path (so cl finds the .hpp; nvcc gets it too). -->
+      <AdditionalIncludeDirectories>$(SolutionDir)..\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <WarningLevel>Level3</WarningLevel>
+    </ClCompile>
+    <CudaCompile>
+      <!-- Build 64-bit device code for Turing (sm_75); compute_75 also embeds
+           PTX so the binary still runs (via JIT) on newer GPUs. -->
+      <TargetMachinePlatform>64</TargetMachinePlatform>
+      <CodeGeneration>compute_75,sm_75</CodeGeneration>
+      <!-- nvcc's own -I for headers used inside .cu files. -->
+      <Include>$(SolutionDir)..\include;%(Include)</Include>
+      <AdditionalOptions>-std=c++17 %(AdditionalOptions)</AdditionalOptions>
+    </CudaCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <!-- The CUDA runtime library is added automatically by the targets. -->
+    </Link>
+  </ItemDefinitionGroup>
+
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+
+  <!-- The translation units. -->
+  <ItemGroup>
+    <CudaCompile Include="..\demo\demo.cu" />
+    <CudaCompile Include="..\src\ntt\ntt.cu" />
+    <CudaCompile Include="..\src\ntt\ntt_multiply.cu" />
+    <CudaCompile Include="..\src\ssa\ssa_multiply.cu" />
+    <ClCompile   Include="..\src\util\ssa_bigint.cpp" />
+  </ItemGroup>
+  <!-- Headers, listed so they show up in Solution Explorer. -->
+  <ItemGroup>
+    <ClInclude Include="..\include\ssa\ssa_common.cuh" />
+    <ClInclude Include="..\include\ssa\ssa_modmath.cuh" />
+    <ClInclude Include="..\include\ssa\ssa_bigint.hpp" />
+    <ClInclude Include="..\include\ssa\ssa_ntt.cuh" />
+    <ClInclude Include="..\include\ssa\ssa_fermat.cuh" />
+  </ItemGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+    <Import Project="$(VCTargetsPath)\BuildCustomizations\CUDA 13.3.targets" />
+  </ImportGroup>
+</Project>

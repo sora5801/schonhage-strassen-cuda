@@ -1,0 +1,19 @@
+# Normalize line endings: store text with LF in the repo, check out native.
+* text=auto
+
+# Source files are text.
+*.cu     text
+*.cuh    text
+*.cpp    text
+*.hpp    text
+*.h      text
+*.md     text
+*.ps1    text
+*.cmake  text
+CMakeLists.txt text
+
+# Windows-specific build files: keep CRLF so they behave in native tooling.
+*.bat    text eol=crlf
+*.sln    text eol=crlf
+*.vcxproj      text eol=crlf
+*.vcxproj.filters text eol=crlf
